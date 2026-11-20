@@ -1,26 +1,23 @@
 `timescale 1ns / 1ps
-`include "AGU.v"
-`include "mem_9_8.v"
 module ctrl_unit (
     	input clock, reset,
      
 	// Butterfly control veriable 
-	output [31:0] Twiddle_Factor; //Twiddle Factor 
+	output reg [35:0] Twiddle_Factor, //Twiddle Factor 
 	
 	// Ram  control veriable 
 	output reg wr_en_mm,
   	output reg intf_mm,
   	output reg [2:0] wr_addr_ntt,
   	
-  	// AGU cantrol veriables 
-  	output reg [1:0] stage,    
+  	// AGU cantrol veriables   
 	output reg start_agu,
 	output reg [2:0] Stride );        // Stride or Gap
 	
- reg state; 	
+ reg [2:0] state; 	
  localparam N = 'd8;
  localparam idel = 'd0; 
- localparam data_incert = d1;
+ localparam data_incert = 'd1;
  localparam stage_1 = 'd2;
  localparam stage_2 = 'd3;
  localparam stage_3 = 'd4;
@@ -29,32 +26,36 @@ module ctrl_unit (
 //////////////////////////////////////////////////////////////////
                     //Twiddle Factor RAM
  reg [8:0] Twiddle_Factor_ram [3:0]; 
- Twiddle_Factor_ram [0] = 1;
- Twiddle_Factor_ram [1] = 4;
- Twiddle_Factor_ram [2] = 16;
- Twiddle_Factor_ram [3] = 64;
+ initial begin
+        Twiddle_Factor_ram[0] = 9'd1;
+        Twiddle_Factor_ram[1] = 9'd4;
+        Twiddle_Factor_ram[2] = 9'd16;
+        Twiddle_Factor_ram[3] = 9'd64;
+ end
+
 //////////////////////////////////////////////////////////////////
 
 
 always @(*) begin 
-    case (stage)
-        2'd0: begin
-            Twiddle_Factor = Twiddle_Factor_ram [0];
-            Twiddle_Factor = Twiddle_Factor_ram [1];
-            Twiddle_Factor = Twiddle_Factor_ram [2];
-            Twiddle_Factor = Twiddle_Factor_ram [3];
+
+    case (state)
+        stage_1: begin
+            Twiddle_Factor[8:0] = Twiddle_Factor_ram[0];
+            Twiddle_Factor[17:9] = Twiddle_Factor_ram[1];
+            Twiddle_Factor[26:18] = Twiddle_Factor_ram[2];
+            Twiddle_Factor[35:27] = Twiddle_Factor_ram[3];
         end
-        2'd1: begin
-            Twiddle_Factor = Twiddle_Factor_ram [0];
-            Twiddle_Factor = Twiddle_Factor_ram [2];
-            Twiddle_Factor = Twiddle_Factor_ram [0];
-            Twiddle_Factor = Twiddle_Factor_ram [2];
+        stage_2: begin
+            Twiddle_Factor[8:0] = Twiddle_Factor_ram[0];
+            Twiddle_Factor[17:9] = Twiddle_Factor_ram[2];
+            Twiddle_Factor[26:18] = Twiddle_Factor_ram[0];
+            Twiddle_Factor = Twiddle_Factor_ram[2];
         end
-        2'd2: begin
-            Twiddle_Factor = Twiddle_Factor_ram [0];
-            Twiddle_Factor = Twiddle_Factor_ram [0];
-            Twiddle_Factor = Twiddle_Factor_ram [0];
-            Twiddle_Factor = Twiddle_Factor_ram [0];
+        stage_3: begin
+            Twiddle_Factor[8:0] = Twiddle_Factor_ram[0];
+            Twiddle_Factor[17:9] = Twiddle_Factor_ram[0];
+            Twiddle_Factor[26:18] = Twiddle_Factor_ram[0];
+            Twiddle_Factor[35:27] = Twiddle_Factor_ram[0];
         end
     endcase 
 end    
@@ -69,7 +70,7 @@ always @(posedge clock or negedge reset)begin
 		start_agu <= 0;
 		Stride <= 1;  
 		
-		state = idel
+		state = idel;
 	end 
 	
 	else begin 
@@ -81,12 +82,10 @@ always @(posedge clock or negedge reset)begin
 		data_incert: begin
 			wr_en_mm <= 1;
   			intf_mm <= 1;
-  			for(i=0;i<=7;i=i+1) begin
-  				wr_addr_ntt <= wr_addr_ntt + 1;
-  				if(i==7) begin
-  					state <= stage_1;
-  					start_agu <= 1;
-  				end
+  			wr_addr_ntt <= wr_addr_ntt + 1;
+  			if(wr_addr_ntt == 7) begin
+  				state <= stage_1;
+  				start_agu <= 1;
   			end
   			
 		end
@@ -97,7 +96,7 @@ always @(posedge clock or negedge reset)begin
 		
 		stage_2: begin 
 			Stride <= 1;
-			state <= stage_2;
+			state <= stage_3;
 		end 
 		
 		stage_3: begin 
@@ -110,7 +109,8 @@ always @(posedge clock or negedge reset)begin
 		
 		endcase
 	end 
-	 
+end
+
 endmodule
 
 
