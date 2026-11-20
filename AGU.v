@@ -7,13 +7,11 @@ module AGU_gen(
     output wire [11:0] out_B
     );
 
-reg state;
-
 reg [2:0] A [0:3];
 reg [2:0] B [0:3];
 
-assign out_A = {A[0],A[1],A[2],A[3]};
-assign out_B = {B[0],B[1],B[2],B[3]};
+assign out_A = {A[3],A[2],A[1],A[0]};
+assign out_B = {B[3],B[2],B[1],B[0]};
 
 //localparam IDLE = 'd0,
   //          sendAddr = 'd1;
@@ -25,7 +23,7 @@ always @(posedge clock or negedge reset) begin
            A[p] <= 3'd0;
            B[p] <= 3'd0;
         end
-        state <= IDLE;
+        //state <= IDLE;
     end 
     else if(start) begin  
         //case(state)
