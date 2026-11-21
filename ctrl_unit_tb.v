@@ -1,10 +1,12 @@
 `include "ctrl_unit.v"
 
 module ctl_test ();
-	reg clock, reset;
+	reg clock, reset, NTT_start;
 	// Butterfly control veriable 
-	wire [35:0] Twiddle_Factor; //Twiddle Factor 
-	
+	wire [8:0] tw_p0_ntt_wire;
+	wire [8:0] tw_p1_ntt_wire;
+	wire [8:0] tw_p2_ntt_wire;
+	wire [8:0] tw_p3_ntt_wire;
 	// Ram  control veriable 
 	wire wr_en_mm;
   	wire intf_mm;
@@ -21,16 +23,17 @@ ctrl_unit dut (
     	.reset(reset),
      
 	// Butterfly control veriable 
-	.Twiddle_Factor(Twiddle_Factor), //Twiddle Factor 
+	.Twiddle_Factor_cs({tw_p3_ntt_wire, tw_p2_ntt_wire, tw_p1_ntt_wire, tw_p0_ntt_wire}), //Twiddle Factor 
 	
 	// Ram  control veriable 
-	.wr_en_mm(wr_en_mm),
-  	.intf_mm(intf_mm),
-  	.wr_addr_ntt(wr_addr_ntt),
+	.wr_en_cs(wr_en_mm),
+  	.intf(intf_mm),
+  	.wr_addr_cs(wr_addr_ntt),
   	
   	// AGU cantrol veriables    
-	.start_agu(start_agu),
-	.Stride(Stride) );        // Stride or Gap
+	.start_agu_cs(start_agu),
+	.Stride_cs(Stride),               // Stride or Gap
+	.NTT_start(NTT_start) );        
 	
 always #5 clock = ~clock;	
 	
@@ -46,7 +49,7 @@ initial begin
     
     	@(posedge clock)
     	reset = 1;
-    	
+NTT_start = 1;
     	#150 $finish;
 end
 
