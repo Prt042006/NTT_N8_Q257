@@ -25,8 +25,9 @@ initial begin
     	
     	NTT_start=1;
     	repeat(8)begin
-    	nttIN = i+1;
-    	@(posedge clock);
+    	    @(posedge clock);
+			nttIN = i+1;
+			i = i+1;
     	end
     	
     	#150
