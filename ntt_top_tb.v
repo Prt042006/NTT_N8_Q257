@@ -1,13 +1,10 @@
-`include "NTT_TOP.v"
-
 module ntt_test ();
-	reg clock, reset, intf, NTT_start;  
+	reg clock, reset, NTT_start;  
 	reg [8:0] nttIN;
 	integer i;
 NTT_top dut(
     .clock(clock), 
     .reset(reset), 
-    .intf(intf), 
     .NTT_start(NTT_start),
     .nttIN(nttIN) );
 	
@@ -26,7 +23,6 @@ initial begin
     	@(posedge clock)
     	reset = 1;
     	
-    	intf=1;
     	NTT_start=1;
     	repeat(8)begin
     	nttIN = i+1;
