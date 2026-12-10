@@ -1,8 +1,3 @@
-`include "ctrl_unit.v"
-`include "mem_9_8.v"
-`include "AGU.v"
-`include "Butterfly.v"
-
 module NTT_top (
     input clock, reset, NTT_start,
     input [8:0] nttIN
@@ -42,6 +37,7 @@ wire [2:0] wr_addr_wire;
 wire start_agu_wire;
 wire [2:0] stride_wire;
 wire intf_wire;
+
 // cantrol to butterfly twidle factor wires 
 wire [8:0] tw_p0_ntt_wire;
 wire [8:0] tw_p1_ntt_wire;
@@ -112,15 +108,3 @@ butterfly bt2 (.A(m2bta2_wire), .B(m2btb2_wire), .W(tw_p2_ntt_wire), .top(bt2mm_
 butterfly bt3 (.A(m2bta3_wire), .B(m2btb3_wire), .W(tw_p3_ntt_wire), .top(bt2mm_a3_wire), .btm(bt2mm_b3_wire) );
 
 endmodule
-
-
-
-
-
-
-
-
-
-
-
-
