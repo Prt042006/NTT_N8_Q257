@@ -1,3 +1,8 @@
+`include "ctrl_unit.v"
+`include "mem_9_8.v"
+`include "AGU.v"
+`include "Butterfly.v"
+
 module NTT_top (
     input clock, reset, NTT_start,
     input [8:0] nttIN
