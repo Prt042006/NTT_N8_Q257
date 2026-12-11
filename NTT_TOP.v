@@ -2,7 +2,6 @@
 `include "mem_9_8.v"
 `include "AGU.v"
 `include "Butterfly.v"
-
 module NTT_top (
     input clock, reset, NTT_start,
     input [8:0] nttIN
@@ -103,7 +102,7 @@ ctrl_unit CPU (
 	.Twiddle_Factor_cs({tw_p3_ntt_wire, tw_p2_ntt_wire, tw_p1_ntt_wire, tw_p0_ntt_wire}),
 	.wr_en_cs(wr_en_wire),
   	.intf(intf_wire),
-  	.wr_addr_cs(wr_addr_wire),  
+  	.bit_rev_addr(wr_addr_wire),  
 	.start_agu_cs(start_agu_wire),
 	.Stride_cs(stride_wire) );      
 

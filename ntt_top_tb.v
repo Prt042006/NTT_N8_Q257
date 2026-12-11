@@ -1,39 +1,41 @@
+`include "NTT_TOP.v"
 module ntt_test ();
-	reg clock, reset, NTT_start;  
-	reg [8:0] nttIN;
-	integer i;
+        reg clock, reset, NTT_start;  
+        reg [8:0] nttIN;
+        integer i;
 NTT_top dut(
     .clock(clock), 
     .reset(reset), 
     .NTT_start(NTT_start),
     .nttIN(nttIN) );
-	
-always #5 clock = ~clock;	
-	
+        
+always #5 clock = ~clock;       
+        
 initial begin 
-	$fsdbDumpfile("ntt_test");
-	$fsdbDumpvars(0,ntt_test);
+        $fsdbDumpfile("ntt_test");
+        $fsdbDumpvars(0,ntt_test, "+mda");
+        //$fsdbDumpMDA(ntt_test.dut.RAM.mem_loc);
 end
 
 initial begin 
-	clock =0;
-    	reset =0;
-    	repeat(2) @(posedge clock);
-    	i=0;
-    	@(posedge clock)
-    	reset = 1;
-    	
-    	NTT_start=1;
-    	repeat(8)begin
-    	    @(posedge clock);
-			nttIN = i+1;
-			i = i+1;
-    	end
-    	
-    	#150
-    	display_memory;
-    	
-    	#15 $finish;
+        clock =0;
+        reset =0;
+        repeat(2) @(posedge clock);
+        i=0;
+        @(posedge clock)
+        reset = 1;
+        
+        NTT_start=1;
+        repeat(8)begin
+            @(posedge clock);
+                        nttIN = i+1;
+                        i = i+1;
+        end
+        
+        #150
+        //display_memory;
+        
+        #15 $finish;
 end
 
 task display_memory;
@@ -48,4 +50,4 @@ begin
 end
 endtask
 endmodule
-	
+        
