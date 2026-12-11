@@ -65,14 +65,14 @@ always @(posedge clock or negedge reset) begin
            
         end
         else if (wr_en_mm && !intf_mm) begin
-            	mem_loc[0] <= data_inA0;
-            	mem_loc[1] <= data_inB0;
-            	mem_loc[2] <= data_inA1;
-           	mem_loc[3] <= data_inB1;
-            	mem_loc[4] <= data_inA2;
-            	mem_loc[5] <= data_inB2;
-            	mem_loc[6] <= data_inA3;
-            	mem_loc[7] <= data_inB3;
+            	mem_loc[rd_addrA0] <= data_inA0;
+            	mem_loc[rd_addrB0] <= data_inB0;
+            	mem_loc[rd_addrA1] <= data_inA1;
+           	mem_loc[rd_addrB1] <= data_inB1;
+            	mem_loc[rd_addrA2] <= data_inA2;
+            	mem_loc[rd_addrB2] <= data_inB2;
+            	mem_loc[rd_addrA3] <= data_inA3;
+            	mem_loc[rd_addrB3] <= data_inB3;
             //if (data_in) // addr increment only when data is send 
                // wr_addr <= wr_addr + 1;
         end
