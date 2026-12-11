@@ -8,7 +8,7 @@ module ctrl_unit (
 	// Ram  control veriable 
 	output reg wr_en_cs,
   	output reg intf,
-  	output reg [2:0] wr_addr_cs,
+  	output wire [2:0] bit_rev_addr,
   	
   	// AGU cantrol veriables   
 	output reg start_agu_cs,
@@ -18,11 +18,19 @@ module ctrl_unit (
  localparam N = 'd8;
  localparam idel = 'd0; 
  localparam data_incert = 'd1;
- localparam stage_1 = 'd2;
- localparam stage_2 = 'd3;
- localparam stage_3 = 'd4;
+ //localparam stage_1_bt_rd = 'd2;
+ localparam stage_1_mem_rd = 'd2;
+ localparam stage_2_bt_rd = 'd3;
+ localparam stage_2_mem_rd = 'd4;
+ localparam stage_3_bt_rd = 'd5;
+ localparam stage_3_mem_rd = 'd6;
  integer i = 0;
  
+reg [2:0] wr_addr_cs;
+
+assign bit_rev_addr = {wr_addr_cs[0],wr_addr_cs[1],wr_addr_cs[2]};
+ 
+
 //////////////////////////////////////////////////////////////////
 
                     //Twiddle Factor RAM
@@ -44,23 +52,23 @@ module ctrl_unit (
 always @(*) begin 
 
     case (state)
-        stage_2: begin
+        stage_2_bt_rd, stage_2_mem_rd : begin
             Twiddle_Factor_cs[8:0] = Twiddle_Factor_cs_ram[0];
             Twiddle_Factor_cs[17:9] = Twiddle_Factor_cs_ram[2];
             Twiddle_Factor_cs[26:18] = Twiddle_Factor_cs_ram[0];
             Twiddle_Factor_cs[35:27] = Twiddle_Factor_cs_ram[2];
         end
-        stage_3: begin
-            Twiddle_Factor_cs[8:0] = Twiddle_Factor_cs_ram[0];
-            Twiddle_Factor_cs[17:9] = Twiddle_Factor_cs_ram[0];
-            Twiddle_Factor_cs[26:18] = Twiddle_Factor_cs_ram[0];
-            Twiddle_Factor_cs[35:27] = Twiddle_Factor_cs_ram[0];
-        end
-        default: begin // stage_1
+        stage_3_bt_rd, stage_3_mem_rd : begin
             Twiddle_Factor_cs[8:0] = Twiddle_Factor_cs_ram[0];
             Twiddle_Factor_cs[17:9] = Twiddle_Factor_cs_ram[1];
             Twiddle_Factor_cs[26:18] = Twiddle_Factor_cs_ram[2];
             Twiddle_Factor_cs[35:27] = Twiddle_Factor_cs_ram[3];
+        end
+        default: begin // stage_1
+            Twiddle_Factor_cs[8:0] = Twiddle_Factor_cs_ram[0];
+            Twiddle_Factor_cs[17:9] = Twiddle_Factor_cs_ram[0];
+            Twiddle_Factor_cs[26:18] = Twiddle_Factor_cs_ram[0];
+            Twiddle_Factor_cs[35:27] = Twiddle_Factor_cs_ram[0];
         end
     endcase 
 end    
@@ -73,7 +81,7 @@ always @(posedge clock or negedge reset)begin
   		wr_addr_cs <= 0;
   		// AGU cantrol veriables 
 		start_agu_cs <= 0;
-		Stride_cs <= 4;  
+		Stride_cs <= 1;  
 		
 		state = idel;
 	end 
@@ -90,26 +98,43 @@ always @(posedge clock or negedge reset)begin
 		data_incert: begin
   			wr_addr_cs <= wr_addr_cs + 1;
   			if(wr_addr_cs == 7) begin
-  				state <= stage_1;
-			    wr_en_cs <= 0;
+  				state <= stage_1_mem_rd;
+			    	wr_en_cs <= 0;
   				intf <= 0;
+  				//start_agu_cs <= 1;
   			end
   			
 		end
-		stage_1: begin 
-		    //wr_en_cs <= 1;
+		//stage_1_bt_rd: begin 
+		//    	wr_en_cs <= 0;
+		//	state <= stage_1_mem_rd;
+		//end 
+		
+		stage_1_mem_rd: begin 
+		    	wr_en_cs <= 1;
 			Stride_cs <= 2;
-			state <= stage_2;
+			state <= stage_2_bt_rd;
 		end 
 		
-		stage_2: begin 
-			Stride_cs <= 1;
-			state <= stage_3;
+		stage_2_bt_rd: begin 
+		    	wr_en_cs <= 0;
+			state <= stage_2_mem_rd;
 		end 
 		
-		stage_3: begin 
+		stage_2_mem_rd: begin 
+			wr_en_cs <= 1;
+			Stride_cs <= 4;
+			state <= stage_3_bt_rd;
+		end 
+		
+		stage_3_bt_rd: begin 
+		    	wr_en_cs <= 0;
+			state <= stage_3_mem_rd;
+		end 
+		stage_3_mem_rd: begin 
+			wr_en_cs <= 1;
 			start_agu_cs <= 0;
-			Stride_cs <= 1;
+			//Stride_cs <= 4;
 		end 
 		
 		endcase
