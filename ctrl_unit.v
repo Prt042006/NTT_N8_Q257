@@ -53,24 +53,31 @@ assign bit_rev_addr = {wr_addr_cs[0],wr_addr_cs[1],wr_addr_cs[2]};
 always @(*) begin 
 
     case (state)
-        stage_1_mem_rd, stage_2_bt_rd : begin
+      //  stage_1_bt_rd : begin
+      //      Twiddle_Factor_cs[8:0] <= Twiddle_Factor_cs_ram[0];
+      //      Twiddle_Factor_cs[17:9] <= Twiddle_Factor_cs_ram[0];
+      //      Twiddle_Factor_cs[26:18] <= Twiddle_Factor_cs_ram[0];
+      //      Twiddle_Factor_cs[35:27] <= Twiddle_Factor_cs_ram[0];
+      //  end
+        stage_2_mem_rd, stage_3_bt_rd : begin
             Twiddle_Factor_cs[8:0] <= Twiddle_Factor_cs_ram[0];
             Twiddle_Factor_cs[17:9] <= Twiddle_Factor_cs_ram[2];
             Twiddle_Factor_cs[26:18] <= Twiddle_Factor_cs_ram[0];
             Twiddle_Factor_cs[35:27] <= Twiddle_Factor_cs_ram[2];
         end
-        stage_2_mem_rd, stage_3_bt_rd : begin
+        stage_3_mem_rd, done : begin
             Twiddle_Factor_cs[8:0] <= Twiddle_Factor_cs_ram[0];
             Twiddle_Factor_cs[17:9] <= Twiddle_Factor_cs_ram[1];
             Twiddle_Factor_cs[26:18] <= Twiddle_Factor_cs_ram[2];
             Twiddle_Factor_cs[35:27] <= Twiddle_Factor_cs_ram[3];
         end
-        default: begin // stage_1
+        default: begin 
             Twiddle_Factor_cs[8:0] <= Twiddle_Factor_cs_ram[0];
             Twiddle_Factor_cs[17:9] <= Twiddle_Factor_cs_ram[0];
             Twiddle_Factor_cs[26:18] <= Twiddle_Factor_cs_ram[0];
             Twiddle_Factor_cs[35:27] <= Twiddle_Factor_cs_ram[0];
         end
+        
     endcase 
 end    
 
@@ -108,23 +115,25 @@ always @(posedge clock or negedge reset)begin
 		end
 		stage_1_bt_rd: begin 
 		    	wr_en_cs <= 1;
+		    	Stride_cs <= 2;
 			state <= stage_1_mem_rd;
 		end 
 		
 		stage_1_mem_rd: begin 
 		    	wr_en_cs <= 0;
-			Stride_cs <= 2;
+			//Stride_cs <= 2;
 			state <= stage_2_bt_rd;
 		end 
 		
 		stage_2_bt_rd: begin 
 		    	wr_en_cs <= 1;
+		    	Stride_cs <= 4;
 			state <= stage_2_mem_rd;
 		end 
 		
 		stage_2_mem_rd: begin 
 			wr_en_cs <= 0;
-			Stride_cs <= 4;
+			//Stride_cs <= 4;
 			state <= stage_3_bt_rd;
 		end 
 		
