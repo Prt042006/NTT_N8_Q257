@@ -2,21 +2,20 @@
 module ctrl_unit (
     input clock, reset, NTT_start,
      
-	// Butterfly control veriable 
-	output reg [35:0] Twiddle_Factor_cs, //Twiddle Factor 
-	
-	// Ram  control veriable 
-	output reg wr_en_cs,
-  	output reg intf,
-  	output wire [2:0] bit_rev_addr,
-  	
-  	// AGU cantrol veriables   
-	output reg start_agu_cs,
-	output reg [2:0] Stride_cs,        // Stride_cs or Gap
-	
-	output reg done);
-	
- reg [3:0] state; 	
+        // Butterfly control veriable 
+        output reg [35:0] Twiddle_Factor_cs, //Twiddle Factor 
+        
+        // Ram  control veriable 
+        output reg wr_en_cs,
+        output reg intf_cs,
+        output wire [2:0] bit_rev_addr,
+        
+        // AGU cantrol veriables   
+        output reg start_agu_cs,
+        output reg [2:0] Stride_cs,        // Stride_cs or Gap
+        output reg done_cs );
+        
+ reg [3:0] state;       
  localparam N = 'd8;
  localparam idel = 'd0; 
  localparam data_incert = 'd1;
@@ -26,11 +25,11 @@ module ctrl_unit (
  localparam stage_2_mem_rd = 'd5;
  localparam stage_3_bt_rd = 'd6;
  localparam stage_3_mem_rd = 'd7;
- localparam donee = 'd8;
+ localparam done_ntt_comp = 'd8;
+ localparam read_memory = 'd9;
  integer i = 0;
  
-reg [2:0] wr_addr_cs;
-
+reg [2:0] wr_addr_cs;   
 assign bit_rev_addr = {wr_addr_cs[0],wr_addr_cs[1],wr_addr_cs[2]};
  
 
@@ -67,7 +66,7 @@ always @(*) begin
             Twiddle_Factor_cs[26:18] <= Twiddle_Factor_cs_ram[0];
             Twiddle_Factor_cs[35:27] <= Twiddle_Factor_cs_ram[2];
         end
-        stage_3_mem_rd, done : begin
+        stage_3_mem_rd, done_ntt_comp : begin
             Twiddle_Factor_cs[8:0] <= Twiddle_Factor_cs_ram[0];
             Twiddle_Factor_cs[17:9] <= Twiddle_Factor_cs_ram[1];
             Twiddle_Factor_cs[26:18] <= Twiddle_Factor_cs_ram[2];
@@ -83,84 +82,104 @@ always @(*) begin
     endcase 
 end    
 
+//////////////////////////////////////////////
+//  wr_en_cs  intf_cs                       //
+//    0        0          mem to butterfly  //
+//    0        1          ntt output        //
+//    1        0          butterfly to mem  //
+//    1        1          ntt input         //
+//////////////////////////////////////////////
+
 always @(posedge clock or negedge reset)begin 
-	if(!reset) begin
-		// Ram  control veriable
-		wr_en_cs <= 0;
-  		intf <= 0;
-  		wr_addr_cs <= 0;
-  		// AGU cantrol veriables 
-		start_agu_cs <= 0;
-		Stride_cs <= 1;  
-		
-		done <=0;
-		state <= idel;
-	end 
-	
-	else begin 
-		case (state)
-		idel: begin 
-			if(NTT_start) begin
-				state <= data_incert;
-  			 	intf <= 1;
-  			    	wr_en_cs <= 1;
-  			    	start_agu_cs <= 1;
-  			end
-		end 
-		data_incert: begin
-  			wr_addr_cs <= wr_addr_cs + 1;
-  			if(wr_addr_cs == 7) begin
-  				state <= stage_1_bt_rd;
-			    	wr_en_cs <= 0;
-  				intf <= 0;
-  				//start_agu_cs <= 1;
-  			end
-  			
-		end
-		stage_1_bt_rd: begin 
-		    	wr_en_cs <= 1;
-		    	Stride_cs <= 2;
-			state <= stage_1_mem_rd;
-		end 
-		
-		stage_1_mem_rd: begin 
-		    	wr_en_cs <= 0;
-			//Stride_cs <= 2;
-			state <= stage_2_bt_rd;
-		end 
-		
-		stage_2_bt_rd: begin 
-		    	wr_en_cs <= 1;
-		    	Stride_cs <= 4;
-			state <= stage_2_mem_rd;
-		end 
-		
-		stage_2_mem_rd: begin 
-			wr_en_cs <= 0;
-			//Stride_cs <= 4;
-			state <= stage_3_bt_rd;
-		end 
-		
-		stage_3_bt_rd: begin 
-		    	wr_en_cs <= 1;
-			state <= stage_3_mem_rd;
-		end 
-		stage_3_mem_rd: begin 
-			wr_en_cs <= 0;
-			state <= donee;
-			//Stride_cs <= 4;
-		end 
-		donee :begin 
-			start_agu_cs <= 0;
-			done <=1;
-			state <= idel;
-		end
-		default :begin 
-			state <= idel;
-		end	
-		
-		endcase
-	end 
+        if(!reset) begin
+                // Ram  control veriable
+                wr_en_cs <= 0;
+                intf_cs <= 0;
+                wr_addr_cs <= 0;
+                // AGU cantrol veriables 
+                start_agu_cs <= 0;
+                Stride_cs <= 1;  
+                
+                done_cs <=0;
+                state <= idel;
+        end 
+        
+        else begin 
+                case (state)
+                idel: begin 
+                        if(NTT_start) begin
+                                state <= data_incert;
+                                intf_cs <= 1;
+                                wr_en_cs <= 1;
+                                start_agu_cs <= 1;
+                        end
+                end 
+                data_incert: begin
+                        wr_addr_cs <= wr_addr_cs + 1;
+                        if(wr_addr_cs == 7) begin
+                                state <= stage_1_bt_rd;
+                                wr_en_cs <= 0;
+                                intf_cs <= 0;
+                                wr_addr_cs <= 0;
+                                //start_agu_cs <= 1;
+                        end
+                        
+                end
+                stage_1_bt_rd: begin 
+                        wr_en_cs <= 1;
+                        Stride_cs <= 2;
+                        state <= stage_1_mem_rd;
+                end 
+                
+                stage_1_mem_rd: begin 
+                        wr_en_cs <= 0;
+                        //Stride_cs <= 2;
+                        state <= stage_2_bt_rd;
+                end 
+                
+                stage_2_bt_rd: begin 
+                        wr_en_cs <= 1;
+                        Stride_cs <= 4;
+                        state <= stage_2_mem_rd;
+                end 
+                
+                stage_2_mem_rd: begin 
+                        wr_en_cs <= 0;
+                        //Stride_cs <= 4;
+                        state <= stage_3_bt_rd;
+                end 
+                
+                stage_3_bt_rd: begin 
+                        wr_en_cs <= 1;
+                        state <= stage_3_mem_rd;
+                end 
+                stage_3_mem_rd: begin 
+                        wr_en_cs <= 0;
+                        state <= read_memory;
+                        start_agu_cs <= 0;
+                        intf_cs <=1;
+                        //Stride_cs <= 4;
+                end 
+                done_ntt_comp :begin 
+                        start_agu_cs <= 0;
+                        intf_cs <=1;
+                        state <= read_memory;
+                end
+                read_memory: begin 
+                        wr_addr_cs <= wr_addr_cs + 1;
+                        if(wr_addr_cs == 7) begin
+                        	intf_cs <=0;
+                                done_cs <= 1;
+                                state <= idel;
+                        end
+                end
+                
+                default :begin 
+                        state <= idel;
+                end     
+                
+                endcase
+        end 
 end
 endmodule
 

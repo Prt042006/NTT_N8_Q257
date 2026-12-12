@@ -2,13 +2,17 @@
 module ntt_test ();
         reg clock, reset, NTT_start;  
         reg [8:0] nttIN;
-        
+        wire [8:0] nttOUT;
+        wire done;
         integer i;
+        
 NTT_top dut(
     .clock(clock), 
     .reset(reset), 
     .NTT_start(NTT_start),
-    .nttIN(nttIN) );
+    .nttIN(nttIN),
+    .nttOUT(nttOUT),
+    .done(done) );
         
 always #5 clock = ~clock;       
         
@@ -33,9 +37,9 @@ initial begin
         NTT_start=1;
         repeat(8)begin
             @(posedge clock);
-                        //nttIN = i+1;
-                        //i = i+1;
-                        nttIN = ({$random} % 256) + 1;
+                        nttIN = i+1;
+                        i = i+1;
+                        //nttIN = ({$random} % 256) + 1;
                         //nttIN = 0;      
         end
         #5;   

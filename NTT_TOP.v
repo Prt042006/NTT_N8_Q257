@@ -5,6 +5,7 @@
 module NTT_top (
     input clock, reset, NTT_start,
     input [8:0] nttIN,
+    input [8:0] nttOUT,
     output done
     );
 
@@ -66,6 +67,7 @@ memory_9_8 RAM
   .rd_addrB3(agu2mm_b3_wire),
   
   .data_in(nttIN),
+  .data_out(nttOUT),
   
   .data_inA0(bt2mm_a0_wire),
   .data_inB0(bt2mm_b0_wire),
@@ -102,11 +104,11 @@ ctrl_unit CPU (
     	.NTT_start(NTT_start),
 	.Twiddle_Factor_cs({tw_p3_ntt_wire, tw_p2_ntt_wire, tw_p1_ntt_wire, tw_p0_ntt_wire}),
 	.wr_en_cs(wr_en_wire),
-  	.intf(intf_wire),
+  	.intf_cs(intf_wire),
   	.bit_rev_addr(wr_addr_wire),  
 	.start_agu_cs(start_agu_wire),
-	.Stride_cs(stride_wire), 
-	.done(done) );      
+	.Stride_cs(stride_wire),
+	.done_cs(done) );      
 
 butterfly bt0 (.A(m2bta0_wire), .B(m2btb0_wire), .W(tw_p0_ntt_wire), .top(bt2mm_a0_wire), .btm(bt2mm_b0_wire) );
 butterfly bt1 (.A(m2bta1_wire), .B(m2btb1_wire), .W(tw_p1_ntt_wire), .top(bt2mm_a1_wire), .btm(bt2mm_b1_wire) );
