@@ -12,7 +12,9 @@ module ctrl_unit (
   	
   	// AGU cantrol veriables   
 	output reg start_agu_cs,
-	output reg [2:0] Stride_cs );        // Stride_cs or Gap
+	output reg [2:0] Stride_cs,        // Stride_cs or Gap
+	
+	output reg done);
 	
  reg [3:0] state; 	
  localparam N = 'd8;
@@ -24,7 +26,7 @@ module ctrl_unit (
  localparam stage_2_mem_rd = 'd5;
  localparam stage_3_bt_rd = 'd6;
  localparam stage_3_mem_rd = 'd7;
- localparam done = 'd8;
+ localparam donee = 'd8;
  integer i = 0;
  
 reg [2:0] wr_addr_cs;
@@ -91,17 +93,19 @@ always @(posedge clock or negedge reset)begin
 		start_agu_cs <= 0;
 		Stride_cs <= 1;  
 		
-		state = idel;
+		done <=0;
+		state <= idel;
 	end 
 	
 	else begin 
 		case (state)
 		idel: begin 
-			if(NTT_start)
-			   state <= data_incert;
-  			   intf <= 1;
-  			   wr_en_cs <= 1;
-  			   start_agu_cs <= 1;
+			if(NTT_start) begin
+				state <= data_incert;
+  			 	intf <= 1;
+  			    	wr_en_cs <= 1;
+  			    	start_agu_cs <= 1;
+  			end
 		end 
 		data_incert: begin
   			wr_addr_cs <= wr_addr_cs + 1;
@@ -143,11 +147,16 @@ always @(posedge clock or negedge reset)begin
 		end 
 		stage_3_mem_rd: begin 
 			wr_en_cs <= 0;
-			state <= done;
+			state <= donee;
 			//Stride_cs <= 4;
 		end 
-		done :begin 
+		donee :begin 
 			start_agu_cs <= 0;
+			done <=1;
+			state <= idel;
+		end
+		default :begin 
+			state <= idel;
 		end	
 		
 		endcase

@@ -1,3 +1,5 @@
+`include "Barrett_reduction.v"
+`include "Barrett_reduction_as.v"
 
 module butterfly (
   input [8:0] A,B,
@@ -8,7 +10,7 @@ module butterfly (
   wire [16:0] t0;
   wire [8:0] T;
   wire [9:0] t1;
-  wire [9:0] t2;
+  //wire [9:0] t2;
   
   assign t0 = W * B;
   Barrett_reminder T0 (.x(t0), .r(T));
@@ -24,6 +26,4 @@ module butterfly (
   
 endmodule
     
-    
-
     

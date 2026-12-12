@@ -2,6 +2,7 @@
 module ntt_test ();
         reg clock, reset, NTT_start;  
         reg [8:0] nttIN;
+        
         integer i;
 NTT_top dut(
     .clock(clock), 
@@ -18,22 +19,34 @@ initial begin
 end
 
 initial begin 
+	reset =1;
+	#5;
         clock =0;
         reset =0;
+        NTT_start =0;
         repeat(2) @(posedge clock);
         i=0;
         @(posedge clock)
         reset = 1;
         
+        @(posedge clock)
         NTT_start=1;
         repeat(8)begin
             @(posedge clock);
-                        nttIN = i+1;
-                        i = i+1;
+                        //nttIN = i+1;
+                        //i = i+1;
+                        nttIN = ({$random} % 256) + 1;
+                        //nttIN = 0;      
         end
+        #5;   
+        NTT_start =0;  
         
-        #150
-        //display_memory;
+        $display("\n========== NTT INPUT ==========");
+        display_memory;
+        
+        #200;
+        $display("\n========== OUTPUT of NTT ==========");
+        display_memory;
         
         #15 $finish;
 end
@@ -41,7 +54,7 @@ end
 task display_memory;
 integer j;
 begin
-    $display("\n========== MEMORY CONTENTS ==========");
+    //$display("\n========== MEMORY CONTENTS ==========");
     for (j = 0; j < 8; j = j + 1) begin
         $display("MEM[%0d] = %09b (%0d)",
                   j, dut.RAM.mem_loc[j], dut.RAM.mem_loc[j]);

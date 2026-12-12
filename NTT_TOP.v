@@ -4,7 +4,8 @@
 `include "Butterfly.v"
 module NTT_top (
     input clock, reset, NTT_start,
-    input [8:0] nttIN
+    input [8:0] nttIN,
+    output done
     );
 
 // wires from memory and buterfly
@@ -104,7 +105,8 @@ ctrl_unit CPU (
   	.intf(intf_wire),
   	.bit_rev_addr(wr_addr_wire),  
 	.start_agu_cs(start_agu_wire),
-	.Stride_cs(stride_wire) );      
+	.Stride_cs(stride_wire), 
+	.done(done) );      
 
 butterfly bt0 (.A(m2bta0_wire), .B(m2btb0_wire), .W(tw_p0_ntt_wire), .top(bt2mm_a0_wire), .btm(bt2mm_b0_wire) );
 butterfly bt1 (.A(m2bta1_wire), .B(m2btb1_wire), .W(tw_p1_ntt_wire), .top(bt2mm_a1_wire), .btm(bt2mm_b1_wire) );
