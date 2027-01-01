@@ -1,0 +1,27 @@
+module mod_inv_multi (
+	input [8:0] A,
+	output reg[8:0] Y  );
+	
+
+  wire [16:0] x;
+  
+  reg [26:0] x_mu;
+  reg [8:0] q_bar;
+  reg [8:0] r_temp;
+   
+  assign x = A * 225;
+  
+  always @(*) begin 
+    x_mu = ({10'b0, x} << 10) - ({10'b0, x} << 2);
+     
+    q_bar = x_mu>>18;
+    
+    r_temp = x - (({8'b0,q_bar}<<8) + {8'b0, q_bar});
+    
+    if (r_temp >= 17'd257)
+      Y = r_temp - 17'd257;
+    else
+      Y = r_temp;
+  end
+  
+  endmodule 
