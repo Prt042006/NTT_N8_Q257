@@ -81,7 +81,7 @@ memory_9_8 RAM
   .rd_addrA3(agu2mm_a3_wire),
   .rd_addrB3(agu2mm_b3_wire),
   
-  .data_in(nttIN),
+  .data_in(mem_in),
   .data_out(nttOUT),
   
   .data_inA0(bt2mm_a0_wire),
